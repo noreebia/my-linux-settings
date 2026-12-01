@@ -78,15 +78,21 @@ cleanup() {
 }
 
 update_and_cleanup() {
-  upd --skip-local-hooks "$@" && cleanup
-}
+  local exit_on_success=0
+  if [[ "${1:-}" == --exit-on-success ]]; then
+    exit_on_success=1
+    shift
+  fi
 
-update_cleanup_and_exit() {
-  update_and_cleanup "$@" && exit
+  upd --skip-local-hooks "$@" || return
+  cleanup || return
+  if (( exit_on_success )); then
+    exit 0
+  fi
 }
 
 alias uc=update_and_cleanup
-alias uce=update_cleanup_and_exit
+alias uce='update_and_cleanup --exit-on-success'
 alias ll="ls -al"
 
 alias codex-resume="codex resume --last"
