@@ -107,6 +107,7 @@ alias szsh="source ~/.zshrc"
 alias vizsh="vi ~/.zshrc"
 alias t="tmux"
 alias tmux-new="tmux new -s"
+alias t-new="tmux-new"
 alias chmodsh="chmod +x *.sh"
 alias chmodx="chmod +x"
 
