@@ -1,19 +1,19 @@
 
 upd() {
   local run_local_hooks=1 hook_list
-  local -a run_only=()
+  local -a requested_hooks=()
   while (( $# )); do
     case "$1" in
       --run-local-hooks) run_local_hooks=1 ;;
       --skip-local-hooks) run_local_hooks=0 ;;
-      --run-only|--run-only=)
-        print -ru2 -- 'Use --run-only=<hook-names>, for example --run-only=codex,yt-dlp.'
+      --hooks|--hooks=)
+        print -ru2 -- 'Use --hooks=<hook-names>, for example --hooks=codex,yt-dlp.'
         return 2
         ;;
-      --run-only=*)
+      --hooks=*)
         run_local_hooks=1
         hook_list="${1#*=}"
-        run_only+=("${(@s:,:)hook_list}")
+        requested_hooks+=("${(@s:,:)hook_list}")
         ;;
       *)
         print -ru2 -- "Unknown update option: $1"
@@ -31,13 +31,13 @@ upd() {
       [[ -r "$local_upd_hook" ]] || continue
       hook_name="${local_upd_hook:t:r}"
       # Match names literally and keep the filename order of the hooks.
-      (( ${#run_only[@]} == 0 || ${run_only[(Ie)$hook_name]} )) || continue
+      (( ${#requested_hooks[@]} == 0 || ${requested_hooks[(Ie)$hook_name]} )) || continue
       local_upd_hooks+=("$local_upd_hook")
       matched_names+=("$hook_name")
     done
-    for hook_name in "${run_only[@]}"; do
+    for hook_name in "${requested_hooks[@]}"; do
       if [[ -z "$hook_name" ]]; then
-        print -ru2 -- 'Empty hook name in --run-only. Separate names with single commas.'
+        print -ru2 -- 'Empty hook name in --hooks. Separate names with single commas.'
         return 2
       elif (( ! ${matched_names[(Ie)$hook_name]} )); then
         print -ru2 -- "No readable update hook named '$hook_name' in $local_upd_hook_dir."
