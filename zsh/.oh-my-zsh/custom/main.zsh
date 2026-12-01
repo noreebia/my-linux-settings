@@ -4,8 +4,8 @@ upd() {
   local -a requested_hooks=()
   while (( $# )); do
     case "$1" in
-      --run-local-hooks) run_local_hooks=1 ;;
-      --skip-local-hooks) run_local_hooks=0 ;;
+      --run-hooks) run_local_hooks=1 ;;
+      --skip-hooks) run_local_hooks=0 ;;
       --hooks|--hooks=)
         print -ru2 -- 'Use --hooks=<hook-names>, for example --hooks=codex,yt-dlp.'
         return 2
@@ -84,7 +84,7 @@ update_and_cleanup() {
     shift
   fi
 
-  upd --skip-local-hooks "$@" || return
+  upd --skip-hooks "$@" || return
   cleanup || return
   if (( exit_on_success )); then
     exit 0
@@ -106,7 +106,7 @@ alias gpfl="git push --force-with-lease"
 alias szsh="source ~/.zshrc"
 alias vizsh="vi ~/.zshrc"
 alias t="tmux"
-
+alias tmux-new="tmux new -s"
 alias chmodsh="chmod +x *.sh"
 alias chmodx="chmod +x"
 
