@@ -1,23 +1,70 @@
 
 upd() {
+  local run_local_hooks=1 hook_list
+  local -a run_only=()
+  while (( $# )); do
+    case "$1" in
+      --run-local-hooks) run_local_hooks=1 ;;
+      --skip-local-hooks) run_local_hooks=0 ;;
+      --run-only|--run-only=)
+        print -ru2 -- 'Use --run-only=<hook-names>, for example --run-only=codex,yt-dlp.'
+        return 2
+        ;;
+      --run-only=*)
+        run_local_hooks=1
+        hook_list="${1#*=}"
+        run_only+=("${(@s:,:)hook_list}")
+        ;;
+      *)
+        print -ru2 -- "Unknown update option: $1"
+        return 2
+        ;;
+    esac
+    shift
+  done
+
+  local local_upd_hook_dir="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/local/upd_hook"
+  local -a local_upd_hooks=() matched_names=()
+  local local_upd_hook hook_name
+  if (( run_local_hooks )); then
+    for local_upd_hook in "$local_upd_hook_dir"/*.zsh(N.); do
+      [[ -r "$local_upd_hook" ]] || continue
+      hook_name="${local_upd_hook:t:r}"
+      # Match names literally and keep the filename order of the hooks.
+      (( ${#run_only[@]} == 0 || ${run_only[(Ie)$hook_name]} )) || continue
+      local_upd_hooks+=("$local_upd_hook")
+      matched_names+=("$hook_name")
+    done
+    for hook_name in "${run_only[@]}"; do
+      if [[ -z "$hook_name" ]]; then
+        print -ru2 -- 'Empty hook name in --run-only. Separate names with single commas.'
+        return 2
+      elif (( ! ${matched_names[(Ie)$hook_name]} )); then
+        print -ru2 -- "No readable update hook named '$hook_name' in $local_upd_hook_dir."
+        return 2
+      fi
+    done
+  fi
+
   sudo apt update || return
   sudo apt upgrade -y || return
 
-  # Source optional machine-specific .zsh hooks in filename order.
-  local local_upd_hook_dir="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/local/upd_hook"
-  local local_upd_hook
-  for local_upd_hook in "$local_upd_hook_dir"/*.zsh(N.); do
-    [[ -r "$local_upd_hook" ]] || continue
+  # Source each hook in a subshell so it cannot change the next hook's shell state.
+  local hook_status update_status=0
+  for local_upd_hook in "${local_upd_hooks[@]}"; do
     print -r -- "------- Starting update hook: ${local_upd_hook:t} -------"
     print -r -- "File: $local_upd_hook"
-    source "$local_upd_hook" || {
-      local hook_status=$?
+    if ( source "$local_upd_hook" ); then
+      print -r -- "------- Finished update hook: ${local_upd_hook:t} -------"
+    else
+      hook_status=$?
       print -r -- "------- Update hook failed: ${local_upd_hook:t} (exit $hook_status) -------"
-      return "$hook_status"
-    }
-    print -r -- "------- Finished update hook: ${local_upd_hook:t} -------"
+      if (( update_status == 0 )); then
+        update_status=$hook_status
+      fi
+    fi
   done
-
+  return "$update_status"
 }
 
 cleanup() {
@@ -30,9 +77,16 @@ cleanup() {
   fi
 }
 
-alias cue="cleanup && upd && exit"
-alias uc="upd && cleanup"
-alias uce="upd && cleanup && exit"
+update_and_cleanup() {
+  upd --skip-local-hooks "$@" && cleanup
+}
+
+update_cleanup_and_exit() {
+  update_and_cleanup "$@" && exit
+}
+
+alias uc=update_and_cleanup
+alias uce=update_cleanup_and_exit
 alias ll="ls -al"
 
 alias codex-resume="codex resume --last"
