@@ -3,13 +3,14 @@
 SCRIPT_DIR="$( cd -- "$( dirname -- "${BASH_SOURCE[0]}"; )" &> /dev/null && pwd; )"
 cd "$SCRIPT_DIR"
 ./packages/install.sh
-./zsh/installation/2_configure_essential_plugins.sh
-./zsh/installation/3_configure_zioxide.sh
-./tmux/install.sh
-./llm-agents/installation/update_claude_code_settings.sh
-./llm-agents/installation/update_codex_settings.sh
-./llm-agents/installation/update_gemini_settings.sh
-./mise/install.sh
+./zsh/configuration/configure_essential_plugins.sh
+./zsh/configuration/configure_zioxide.sh
+./tmux/configure.sh
+./vim/configure.sh
+./llm-agents/configuration/configure_claude_code.sh
+./llm-agents/configuration/configure_codex.sh
+./llm-agents/configuration/configure_gemini.sh
+./mise/configure.sh
 
 echo "All configuration scripts completed successfully."
 

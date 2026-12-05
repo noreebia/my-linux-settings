@@ -1,6 +1,6 @@
 # Codex Assets Guide
 
-`llm-agents/installation/update_codex_settings.sh` deploys this subtree's Codex runtime configuration into `~/.codex/`.
+`llm-agents/configuration/configure_codex.sh` deploys this subtree's Codex runtime configuration into `~/.codex/`.
 
 ## Contents
 

@@ -1,6 +1,6 @@
 # tmux Guide
 
-`tmux/install.sh` installs tmux when needed and copies `tmux/tmux.conf` to `~/.tmux.conf`.
+`tmux/configure.sh` installs tmux when needed and copies `tmux/tmux.conf` to `~/.tmux.conf`.
 
 ## Editing Rules
 

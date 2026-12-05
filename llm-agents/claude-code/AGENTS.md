@@ -1,6 +1,6 @@
 # Claude Code Assets Guide
 
-`llm-agents/installation/update_claude_code_settings.sh` deploys this subtree's Claude Code runtime assets into `~/.claude/`.
+`llm-agents/configuration/configure_claude_code.sh` deploys this subtree's Claude Code runtime assets into `~/.claude/`.
 
 ## Contents
 

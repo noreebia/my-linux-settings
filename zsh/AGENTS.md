@@ -1,8 +1,8 @@
 # zsh Guide
 
-`zsh/installation/2_configure_essential_plugins.sh` copies this directory's shell customization into `~/.oh-my-zsh/`.
+`zsh/configuration/configure_essential_plugins.sh` copies this directory's shell customization into `~/.oh-my-zsh/`.
 
-`zsh/installation/1_initialize_sh.sh` installs Zsh and Oh My Zsh. `zsh/installation/3_configure_zioxide.sh` installs zoxide and fzf when missing and adds zoxide initialization to the user's `.zshrc`.
+`zsh/installation/install.sh` installs Zsh and Oh My Zsh. `zsh/configuration/configure_zioxide.sh` installs zoxide and fzf when missing and adds zoxide initialization to the user's `.zshrc`.
 
 ## Contents
 
@@ -14,6 +14,6 @@
 
 - Write shell code for zsh, not Bash, unless the function deliberately shells out.
 - Keep helpers idempotent and guarded. Avoid aliases or functions that delete files without an explicit path and safety check.
-- If adding a dependency, update the relevant script under `zsh/installation/` so a fresh machine can use the helper.
+- If adding a dependency, update the installation or configuration script that sets up the corresponding tool.
 - Keep machine-specific settings and secrets from live `~/.zshrc` out of the repository.
 

@@ -17,7 +17,7 @@ This directory contains shared configuration and per-agent settings for LLM codi
 ```text
 llm-agents/
 |-- AGENTS_GLOBAL.md      # Shared instructions injected into every agent
-|-- installation/        # Individual agent setup scripts and shared skill installer
+|-- configuration/       # Individual agent configuration scripts and shared skill helper
 |-- skills/               # Shared, agent-neutral skill source
 |-- claude-code/          # Claude-specific runtime assets
 `-- codex/                # Codex-specific runtime config, helpers, and skill overlays
@@ -27,7 +27,7 @@ llm-agents/
 
 - Keep runtime instructions portable across agents. Avoid wording that assumes only Claude unless editing `claude-code/` specifically.
 - Do not reference `AGENTS_GLOBAL.md` by filename inside deployed instructions or skills unless the file is actually present at runtime. Its destination name changes per agent.
-- When adding an agent, put its configuration in a dedicated subdirectory and its setup script under `llm-agents/installation/`.
+- When adding an agent, put its assets in a dedicated subdirectory and its configuration script under `llm-agents/configuration/`.
 - Preserve user-specific runtime state when deploy scripts merge settings into `$HOME`.
 - Agents should write generated markdown files inside their own `$AGENT_LOCAL_DIR` when those global instructions apply, for example `agents/claude/` or `agents/codex/`. Do not write into `$AGENT_DIR` directly or into another agent's subdirectory unless explicitly instructed.
 - A Claude review of a Codex-generated document still belongs under Claude's local output directory, such as `agents/claude/reviews/`, not beside the Codex file.

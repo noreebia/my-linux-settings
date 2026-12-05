@@ -7,7 +7,7 @@ if ! command -v claude >/dev/null 2>&1; then
 fi
 
 command -v jq >/dev/null 2>&1 || sudo apt install jq -y
-source ./llm-agents/installation/copy_shared_skills.sh
+source ./llm-agents/configuration/copy_shared_skills.sh
 
 SOURCE_DIR="./llm-agents/claude-code"
 SHARED_SKILLS_SOURCE="./llm-agents/skills"

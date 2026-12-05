@@ -15,7 +15,7 @@ SHARED_SKILLS_SOURCE="./llm-agents/skills"
 CODEX_SKILLS_SOURCE="$SOURCE_DIR/skills"
 
 command -v python3 >/dev/null 2>&1 || sudo apt install python3 -y
-source ./llm-agents/installation/copy_shared_skills.sh
+source ./llm-agents/configuration/copy_shared_skills.sh
 
 mkdir -p "$TARGET_DIR"
 

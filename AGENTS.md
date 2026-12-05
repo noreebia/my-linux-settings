@@ -4,7 +4,7 @@ This is a personal Linux settings repository. It bootstraps and refreshes a work
 
 ## Mental Model
 
-- Keep setup and update scripts in the relevant tool directory. Use `install.sh` for a single installer and `installation/` for multiple scripts. Run individual scripts from the repository root.
+- Keep scripts in the relevant tool directory. Name standalone entrypoints `install.sh` or `configure.sh` and group multiple scripts by purpose under `installation/` or `configuration/`. Run individual scripts from the repository root.
 - `configure.sh` runs the main setup scripts in order. It changes into the repository directory before running scripts.
 - `llm-agents/AGENTS_GLOBAL.md` is not this repository's instruction file. It is the shared runtime instruction source copied into Claude, Codex, and Gemini config directories.
 - Directory-local `AGENTS.md` files explain how to edit each subtree inside this repository.
@@ -12,10 +12,11 @@ This is a personal Linux settings repository. It bootstraps and refreshes a work
 ## Layout
 
 - `packages/install.sh` installs shared APT dependencies.
-- `zsh/` holds Oh My Zsh custom files and the scripts in `zsh/installation/` that set up the shell and deploy its configuration.
-- `tmux/install.sh` installs tmux and copies `tmux/tmux.conf` to `~/.tmux.conf`.
-- `llm-agents/` holds shared agent instructions and per-agent configuration. The scripts in `llm-agents/installation/` deploy settings and skills for Claude Code, Codex, and Gemini.
-- `mise/install.sh` installs mise and configures shell activation.
+- `zsh/installation/install.sh` installs Zsh and Oh My Zsh. `zsh/configuration/` holds scripts that deploy shell customization and configure zoxide.
+- `tmux/configure.sh` installs tmux when needed and copies `tmux/tmux.conf` to `~/.tmux.conf`.
+- `llm-agents/` holds shared agent instructions and per-agent configuration. The scripts in `llm-agents/configuration/` deploy settings and skills for Claude Code, Codex, and Gemini.
+- `mise/configure.sh` installs mise when needed and configures shell activation.
+- `vim/configure.sh` replaces `~/.vimrc` with `vim/.vimrc`.
 
 ## Editing Rules
 
