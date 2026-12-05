@@ -11,7 +11,7 @@ This is a personal Linux settings repository. It bootstraps and refreshes a work
 
 ## Layout
 
-- `packages/install.sh` installs shared APT dependencies.
+- `linux/install_essential_packages.sh` installs shared APT dependencies.
 - `zsh/installation/install.sh` installs Zsh and Oh My Zsh. `zsh/configuration/` holds scripts that deploy shell customization and configure zoxide.
 - `tmux/configure.sh` installs tmux when needed and copies `tmux/tmux.conf` to `~/.tmux.conf`.
 - `llm-agents/` holds shared agent instructions and per-agent configuration. The scripts in `llm-agents/configuration/` deploy settings and skills for Claude Code, Codex, and Gemini.

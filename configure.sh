@@ -2,7 +2,7 @@
 
 SCRIPT_DIR="$( cd -- "$( dirname -- "${BASH_SOURCE[0]}"; )" &> /dev/null && pwd; )"
 cd "$SCRIPT_DIR"
-./packages/install.sh
+./linux/install_essential_packages.sh
 ./zsh/configuration/configure_essential_plugins.sh
 ./zsh/configuration/configure_zioxide.sh
 ./tmux/configure.sh
