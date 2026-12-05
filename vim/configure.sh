@@ -9,4 +9,4 @@ trap 'rm -f -- "$staged_vimrc"' EXIT
 cp -- "$script_dir/.vimrc" "$staged_vimrc"
 mv -fT -- "$staged_vimrc" "$target"
 
-printf 'Installed %s\n' "$target"
+printf 'Vim configuration applied to %s.\n' "$target"
