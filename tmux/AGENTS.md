@@ -1,6 +1,6 @@
 # tmux Guide
 
-This directory contains tmux configuration copied to `~/.tmux.conf` by `scripts/tmux/setup_tmux.sh`.
+`tmux/install.sh` installs tmux when needed and copies `tmux/tmux.conf` to `~/.tmux.conf`.
 
 ## Editing Rules
 

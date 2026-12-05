@@ -7,7 +7,7 @@ if ! command -v gemini >/dev/null 2>&1; then
 fi
 
 command -v rsync >/dev/null 2>&1 || sudo apt install rsync -y
-source ./scripts/llm-agents/copy_shared_skills.sh
+source ./llm-agents/installation/copy_shared_skills.sh
 
 TARGET_DIR="$HOME/.gemini"
 copy_shared_skills ./llm-agents/skills "$TARGET_DIR/skills"

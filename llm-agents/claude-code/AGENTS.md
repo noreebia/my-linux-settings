@@ -1,6 +1,6 @@
 # Claude Code Assets Guide
 
-This subtree is the source for Claude Code runtime assets copied into `~/.claude/` by `scripts/llm-agents/update_claude_code_settings.sh`.
+`llm-agents/installation/update_claude_code_settings.sh` deploys this subtree's Claude Code runtime assets into `~/.claude/`.
 
 ## Contents
 
