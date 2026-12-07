@@ -12,5 +12,12 @@ cd "$SCRIPT_DIR"
 ./llm-agents/configuration/configure_gemini.sh
 ./mise/configure.sh
 
+NVIM_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/${NVIM_APPNAME:-nvim}"
+if [ -f "$NVIM_CONFIG_DIR/init.lua" ]; then
+    ./neovim/configuration/configure_snacks.sh || exit $?
+else
+    printf 'Skipping Snacks configuration. No init.lua found in %s.\n' "$NVIM_CONFIG_DIR"
+fi
+
 echo "All configuration scripts completed successfully."
 
