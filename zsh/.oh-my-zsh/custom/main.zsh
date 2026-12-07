@@ -4,11 +4,14 @@ upd() {
   local -a requested_hooks=()
   while (( $# )); do
     case "$1" in
-      --run-hooks) run_local_hooks=1 ;;
       --skip-hooks) run_local_hooks=0 ;;
       --hooks|--hooks=)
-        print -ru2 -- 'Use --hooks=<hook-names>, for example --hooks=codex,yt-dlp.'
+        print -ru2 -- "Use --hooks=all, --hooks='*', or a list such as --hooks=codex,yt-dlp."
         return 2
+        ;;
+      --hooks=all|--hooks='*')
+        run_local_hooks=1
+        requested_hooks=()
         ;;
       --hooks=*)
         run_local_hooks=1
