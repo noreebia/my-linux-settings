@@ -123,6 +123,18 @@ function t-new {
   tmux new-session -s "$@"
 }
 
+function t-nvim {
+  if (( $# > 1 )); then
+    print -ru2 -- 'Usage: t-nvim [directory]'
+    return 2
+  fi
+
+  (
+    cd -- "${1:-.}" || return
+    t-new "${${PWD:t}:-root}" \; send-keys 'nvim .' Enter
+  )
+}
+
 function t-kill {
   if (( $# != 1 )) || [[ -z "$1" ]]; then
     print -ru2 -- 'Please input session name or number'
