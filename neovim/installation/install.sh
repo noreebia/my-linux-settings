@@ -11,7 +11,6 @@ neovim_dir="/opt/$neovim_release"
 bin_dir="$HOME/.local/bin"
 font_dir="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/JetBrainsMono"
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/${NVIM_APPNAME:-nvim}"
-zshrc="${ZDOTDIR:-$HOME}/.zshrc"
 
 sudo apt update
 sudo apt install -y \
@@ -96,17 +95,7 @@ install_lazyvim() (
 
 install_lazyvim
 
-guide_path_line='export PATH="/opt/nvim-linux-x86_64/bin:$HOME/.local/bin:$PATH"'
-local_path_line='[[ ":$PATH:" == *":$HOME/.local/bin:"* ]] || export PATH="$HOME/.local/bin:$PATH"'
-neovim_path_line='[[ ":$PATH:" == *":/opt/nvim-linux-x86_64/bin:"* ]] || export PATH="/opt/nvim-linux-x86_64/bin:$PATH"'
-mkdir -p -- "$(dirname -- "$zshrc")"
-if ! grep -qxF -- "$guide_path_line" "$zshrc" 2>/dev/null; then
-    for path_line in "$local_path_line" "$neovim_path_line"; do
-        if ! grep -qxF -- "$path_line" "$zshrc" 2>/dev/null; then
-            printf '\n%s\n' "$path_line" >> "$zshrc"
-        fi
-    done
-fi
+./zsh/configuration/configure_zshrc.sh --enable neovim
 
 printf 'Neovim setup complete. Open a new Zsh terminal and run nvim.\n'
 printf 'For LazyVim, run :LazyHealth after plugins load and choose JetBrainsMono Nerd Font Mono in your terminal.\n'

@@ -1,36 +1,47 @@
 #!/bin/bash
 set -e
 
+# Each entry pairs the Oh My Zsh plugin name with its GitHub repository.
+plugin_repositories=(
+    zsh-autosuggestions=zsh-users/zsh-autosuggestions
+    zsh-syntax-highlighting=zsh-users/zsh-syntax-highlighting
+    you-should-use=MichaelAquilina/zsh-you-should-use
+)
+zshrc_args=(--enable oh-my-zsh)
+for plugin in "${plugin_repositories[@]}"; do
+    zshrc_args+=(--plugin "${plugin%%=*}")
+done
+
+if [[ "${1:-}" == --zshrc-args ]]; then
+    printf '%s\n' "${zshrc_args[@]}"
+    exit 0
+fi
+
 if ! command -v zsh >/dev/null 2>&1; then
     echo "Zsh not found; skipping configuration."
     exit 0
 fi
 
-ZSH_PLUGIN_DIR="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins"
+ZSH_CUSTOM_DIR="${ZSH_CUSTOM:-${ZSH:-$HOME/.oh-my-zsh}/custom}"
+ZSH_PLUGIN_DIR="$ZSH_CUSTOM_DIR/plugins"
+mkdir -p -- "$ZSH_PLUGIN_DIR"
 
-if [ ! -d "$ZSH_PLUGIN_DIR/zsh-autosuggestions" ]; then
-    git clone https://github.com/zsh-users/zsh-autosuggestions "$ZSH_PLUGIN_DIR/zsh-autosuggestions"
-fi
-
-if [ ! -d "$ZSH_PLUGIN_DIR/zsh-syntax-highlighting" ]; then
-    git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$ZSH_PLUGIN_DIR/zsh-syntax-highlighting"
-fi
-
-if [ ! -d "$ZSH_PLUGIN_DIR/you-should-use" ]; then
-    git clone https://github.com/MichaelAquilina/zsh-you-should-use.git "$ZSH_PLUGIN_DIR/you-should-use"
-fi
-
-for plugin in zsh-autosuggestions zsh-syntax-highlighting you-should-use; do
-    if ! grep -q "^plugins=.*$plugin" ~/.zshrc; then
-        sed -i "s/^plugins=(\(.*\))/plugins=(\1 $plugin)/" ~/.zshrc
+for plugin in "${plugin_repositories[@]}"; do
+    plugin_dir="$ZSH_PLUGIN_DIR/${plugin%%=*}"
+    if [[ ! -d "$plugin_dir" ]]; then
+        git clone "https://github.com/${plugin#*=}" "$plugin_dir"
     fi
 done
 
-cp -r ./zsh/.oh-my-zsh/* ~/.oh-my-zsh/
+cp -r -- ./zsh/.oh-my-zsh/custom/. "$ZSH_CUSTOM_DIR/"
 
 # wsl.zsh holds WSL-only helpers (explorer.exe, wslpath); drop it on non-WSL systems.
 if ! grep -qiE "microsoft|wsl" /proc/version 2>/dev/null; then
-    rm -f ~/.oh-my-zsh/custom/wsl.zsh
+    rm -f -- "$ZSH_CUSTOM_DIR/wsl.zsh"
 fi
 
-echo ".zshrc configuration has been completed. Run 'source ~/.zshrc' or start a new terminal to apply changes."
+if [[ "${APPLY_TO_ZSHRC:-1}" == 1 ]]; then
+    ./zsh/configuration/configure_zshrc.sh "${zshrc_args[@]}"
+fi
+
+echo "Oh My Zsh customization installed successfully."

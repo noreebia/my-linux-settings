@@ -32,8 +32,8 @@ configure_activation() {
 
 configure_activation bash "$HOME/.bashrc"
 
-if command -v zsh >/dev/null 2>&1; then
-    configure_activation zsh "${ZDOTDIR:-$HOME}/.zshrc"
+if [[ "${APPLY_TO_ZSHRC:-1}" == 1 ]]; then
+    ./zsh/configuration/configure_zshrc.sh --enable mise
 fi
 
 echo "Mise activation configured. Open a new terminal to apply changes."

@@ -4,6 +4,8 @@
 
 `zsh/installation/install.sh` installs Zsh and Oh My Zsh. `zsh/configuration/configure_zioxide.sh` installs zoxide and fzf when missing and adds zoxide initialization to the user's `.zshrc`.
 
+`zsh/configuration/configure_zshrc.sh` owns the repository's startup file edits. Installers use `--enable FEATURE` to apply their shell integration and pass each requested Oh My Zsh plugin with `--plugin NAME`. The installers called by `configure.sh` default to `APPLY_TO_ZSHRC=1` when run individually. During full setup, `configure.sh` passes `APPLY_TO_ZSHRC=0` to those installers and applies their startup settings together. Run the configurator with `--dedupe-only` to clean supported duplicate settings without adding startup entries.
+
 ## Contents
 
 - `.oh-my-zsh/custom/main.zsh`: general aliases and helper functions.

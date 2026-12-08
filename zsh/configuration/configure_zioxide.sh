@@ -36,16 +36,8 @@ fi
 zoxide --version
 fzf --version
 
-ZSHRC="${ZDOTDIR:-$HOME}/.zshrc"
-PATH_LINE='[[ ":$PATH:" == *":$HOME/.local/bin:"* ]] || export PATH="$HOME/.local/bin:$PATH"'
-INIT_LINE='eval "$(zoxide init zsh)"'
-
-mkdir -p "$(dirname "$ZSHRC")"
-if ! grep -qxF "$PATH_LINE" "$ZSHRC" 2>/dev/null; then
-    printf '\n%s\n' "$PATH_LINE" >> "$ZSHRC"
-fi
-if ! grep -qxF "$INIT_LINE" "$ZSHRC" 2>/dev/null; then
-    printf '\n%s\n' "$INIT_LINE" >> "$ZSHRC"
+if [[ "${APPLY_TO_ZSHRC:-1}" == 1 ]]; then
+    ./zsh/configuration/configure_zshrc.sh --enable zoxide
 fi
 
 echo "Zoxide configured. Open a new terminal to use z and zi."
