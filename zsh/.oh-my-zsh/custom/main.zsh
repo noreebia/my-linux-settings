@@ -1,5 +1,5 @@
 
-upd() {
+function upd {
   local run_local_hooks=1 hook_list
   local -a requested_hooks=()
   while (( $# )); do
@@ -70,7 +70,7 @@ upd() {
   return "$update_status"
 }
 
-cleanup() {
+function cleanup {
   sudo apt autoremove -y || return
   sudo apt autoclean || return
   sudo apt clean || return
@@ -80,7 +80,7 @@ cleanup() {
   fi
 }
 
-update_and_cleanup() {
+function update-and-cleanup {
   local exit_on_success=0
   if [[ "${1:-}" == --exit-on-success ]]; then
     exit_on_success=1
@@ -94,8 +94,8 @@ update_and_cleanup() {
   fi
 }
 
-alias uc=update_and_cleanup
-alias uce='update_and_cleanup --exit-on-success'
+alias uc=update-and-cleanup
+alias uce='update-and-cleanup --exit-on-success'
 alias ll="ls -al"
 
 alias codex-resume="codex resume --last"
@@ -109,19 +109,41 @@ alias gpfl="git push --force-with-lease"
 alias szsh="source ~/.zshrc"
 alias vizsh="vi ~/.zshrc"
 alias t="tmux"
-alias tmux-new="tmux new -s"
-alias t-new="tmux-new"
 alias chmodsh="chmod +x *.sh"
 alias chmodx="chmod +x"
 
 alias gh-switch-push="gh auth switch && git push"
 alias gh-switch-push-switch="gh auth switch && git push && gh auth switch"
 
-cdc() {
+function t-new {
+  if (( $# == 0 )); then
+    local directory_name="${PWD:t}"
+    set -- "${directory_name:-root}"
+  fi
+  tmux new-session -s "$@"
+}
+
+function t-kill {
+  if (( $# != 1 )) || [[ -z "$1" ]]; then
+    print -ru2 -- 'Please input session name or number'
+    return 1
+  fi
+
+  local target="=$1"
+  # Prefer an exact numeric name. A bare number can also refer to a tmux ID.
+  if [[ "$1" == \$<-> ]]; then
+    target="$1"
+  elif [[ "$1" == <-> ]] && ! tmux has-session -t "$target" 2>/dev/null; then
+    target="\$$1"
+  fi
+  tmux kill-session -t "$target"
+}
+
+function cdc {
   cd ~/code 2>/dev/null || cd ~/Code 2>/dev/null || echo "Neither directory exists!"
 }
 
-cdd() {
+function cdd {
     local dirs=(*/(N))
 
     if (( ${#dirs[@]} > 0 )); then
@@ -131,7 +153,7 @@ cdd() {
     fi
 }
 
-git_sync_all() {
+function git-sync-all {
     for dir in */; do
         local dir_name="${dir%/}"
 
@@ -155,11 +177,9 @@ git_sync_all() {
     echo "--- Finished processing all directories ---"
 }
 
-alias git-sync-all='git_sync_all'
-
 # Initialize, commit, and publish a repo to GitHub
 # Usage: gh-publish [public|private]
-gh-publish() {
+function gh-publish {
   # Guard: Check if a .git directory already exists to avoid nesting
   if [ -d ".git" ]; then
     echo "⚠️ Error: This directory is already a Git repository."
