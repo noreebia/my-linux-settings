@@ -8,8 +8,8 @@ plugin_dir="$config_dir/lua/plugins"
 target="$plugin_dir/snacks.lua"
 
 if [[ ! -f "$config_dir/init.lua" ]]; then
-    printf 'No Neovim init.lua found in %s. Set up LazyVim before configuring Snacks.\n' "$config_dir" >&2
-    exit 1
+    printf 'Skipping Snacks configuration. No init.lua found in %s.\n' "$config_dir"
+    exit 0
 fi
 
 if [[ ! -e "$target" && ! -L "$target" ]]; then
