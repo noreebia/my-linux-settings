@@ -4,26 +4,8 @@ local plugin = require("lazy.core.plugin")
 local timeout = 300000
 
 local function update_plugins()
-  local lockfile = config.options.lockfile
-  local before, backup
-  if vim.fn.filereadable(lockfile) == 1 then
-    before = vim.fn.readfile(lockfile, "b")
-    local backup_dir = vim.fn.stdpath("state") .. "/neovim-update"
-    vim.fn.mkdir(backup_dir, "p", 448) -- 0700
-    backup = backup_dir .. os.date("/lazy-lock-%Y%m%d%H%M%S-") .. vim.fn.getpid() .. ".json"
-    assert(vim.uv.fs_copyfile(lockfile, backup))
-  end
-
   print("Updating LazyVim and its plugins...")
-  local ok, err = pcall(lazy.update, { wait = true, show = false })
-  if backup then
-    if ok and vim.fn.filereadable(lockfile) == 1 and vim.deep_equal(before, vim.fn.readfile(lockfile, "b")) then
-      assert(vim.uv.fs_unlink(backup))
-    else
-      print("Previous plugin lockfile retained at " .. backup)
-    end
-  end
-  assert(ok, err)
+  lazy.update({ wait = true, show = false })
 
   local failed = {}
   for _, spec in ipairs(lazy.plugins()) do
