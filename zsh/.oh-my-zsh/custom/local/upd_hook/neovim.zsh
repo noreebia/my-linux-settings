@@ -49,7 +49,7 @@
   }
 
   publish_neovim() {
-    # Keep the prior runtime intact and restore it if publishing the new tree fails.
+    # Keep the prior runtime only until the new tree is in place.
     sudo flock -n /run/neovim-update.lock sh -c '
       set -eu
       target=$1
@@ -62,7 +62,7 @@
             printf "Restore the previous Neovim from %s/previous.\n" "$stage" >&2
           fi
         fi
-        if [ ! -d "$stage/previous" ]; then
+        if [ "$status" -eq 0 ] || [ ! -d "$stage/previous" ]; then
           find "$stage" -depth -delete
         fi
       }
@@ -72,7 +72,6 @@
       cp -R -- "$2" "$stage/new"
       mv -T -- "$target" "$stage/previous"
       mv -T -- "$stage/new" "$target"
-      printf "Previous Neovim retained at %s/previous.\n" "$stage"
     ' sh "$nvim_dir" "$1" "$2"
   }
 
