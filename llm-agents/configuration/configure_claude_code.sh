@@ -6,18 +6,21 @@ if ! command -v claude >/dev/null 2>&1; then
     exit 0
 fi
 
-command -v jq >/dev/null 2>&1 || sudo apt install jq -y
-source ./llm-agents/configuration/copy_shared_skills.sh
+script_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+llm_agents_dir="$script_dir/.."
 
-SOURCE_DIR="./llm-agents/claude-code"
-SHARED_SKILLS_SOURCE="./llm-agents/skills"
+command -v jq >/dev/null 2>&1 || sudo apt install jq -y
+source "$script_dir/copy_shared_skills.sh"
+
+SOURCE_DIR="$llm_agents_dir/claude-code"
+SHARED_SKILLS_SOURCE="$llm_agents_dir/skills"
 TARGET_DIR="$HOME/.claude"
 SETTINGS_SOURCE="$SOURCE_DIR/settings.json"
 SETTINGS_TARGET="$TARGET_DIR/settings.json"
 
 # Copy non-settings files (skills, statuslines, etc.)
-find "$SOURCE_DIR" -mindepth 1 -not -name "settings.json" -not -name "AGENTS.md" -not -path "$SOURCE_DIR" | while read -r src; do
-  rel="${src#$SOURCE_DIR/}"
+find "$SOURCE_DIR" -mindepth 1 -not -name "settings.json" -not -name "AGENTS.md" -print0 | while IFS= read -r -d '' src; do
+  rel="${src#"$SOURCE_DIR"/}"
   dest="$TARGET_DIR/$rel"
   if [ -d "$src" ]; then
     mkdir -p "$dest"
@@ -45,6 +48,6 @@ fi
 
 # Deploy global instructions under Claude Code's native AGENTS.md convention.
 rm -f -- "$TARGET_DIR/CLAUDE.md"
-cp ./llm-agents/AGENTS_GLOBAL.md "$TARGET_DIR/AGENTS.md"
+cp "$llm_agents_dir/AGENTS_GLOBAL.md" "$TARGET_DIR/AGENTS.md"
 
 echo "Claude Code settings updated successfully."

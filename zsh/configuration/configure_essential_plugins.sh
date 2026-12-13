@@ -22,6 +22,7 @@ if ! command -v zsh >/dev/null 2>&1; then
     exit 0
 fi
 
+script_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 ZSH_CUSTOM_DIR="${ZSH_CUSTOM:-${ZSH:-$HOME/.oh-my-zsh}/custom}"
 ZSH_PLUGIN_DIR="$ZSH_CUSTOM_DIR/plugins"
 mkdir -p -- "$ZSH_PLUGIN_DIR"
@@ -33,7 +34,7 @@ for plugin in "${plugin_repositories[@]}"; do
     fi
 done
 
-cp -r -- ./zsh/.oh-my-zsh/custom/. "$ZSH_CUSTOM_DIR/"
+cp -r -- "$script_dir/../.oh-my-zsh/custom/." "$ZSH_CUSTOM_DIR/"
 
 # wsl.zsh holds WSL-only helpers (explorer.exe, wslpath); drop it on non-WSL systems.
 if ! grep -qiE "microsoft|wsl" /proc/version 2>/dev/null; then
@@ -41,7 +42,7 @@ if ! grep -qiE "microsoft|wsl" /proc/version 2>/dev/null; then
 fi
 
 if [[ "${APPLY_TO_ZSHRC:-1}" == 1 ]]; then
-    ./zsh/configuration/configure_zshrc.sh "${zshrc_args[@]}"
+    "$script_dir/configure_zshrc.sh" "${zshrc_args[@]}"
 fi
 
 echo "Oh My Zsh customization installed successfully."

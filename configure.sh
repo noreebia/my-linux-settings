@@ -1,7 +1,7 @@
 #!/bin/bash
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
-cd "$SCRIPT_DIR"
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd) || exit 1
+cd -- "$SCRIPT_DIR" || exit 1
 ./linux/install_essential_packages.sh
 APPLY_TO_ZSHRC=0 ./zsh/configuration/configure_essential_plugins.sh
 APPLY_TO_ZSHRC=0 ./zsh/configuration/configure_zioxide.sh

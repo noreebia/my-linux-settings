@@ -4,7 +4,7 @@ This is a personal Linux settings repository. It bootstraps and refreshes a work
 
 ## Mental Model
 
-- Keep scripts in the relevant tool directory. Name standalone entrypoints `install.sh` or `configure.sh` and group multiple scripts by purpose under `installation/` or `configuration/`. Run individual scripts from the repository root.
+- Keep scripts in the relevant tool directory. Name standalone entrypoints `install.sh` or `configure.sh` and group multiple scripts by purpose under `installation/` or `configuration/`. Resolve repository files relative to the entrypoint so scripts can run from any directory.
 - `configure.sh` runs the main setup scripts in order. It changes into the repository directory before running scripts.
 - `llm-agents/AGENTS_GLOBAL.md` is not this repository's instruction file. It is the shared runtime instruction source copied into Claude, Codex, and Gemini config directories.
 - Directory-local `AGENTS.md` files explain how to edit each subtree inside this repository.

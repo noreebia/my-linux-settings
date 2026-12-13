@@ -6,21 +6,23 @@ if ! command -v codex >/dev/null 2>&1; then
     exit 0
 fi
 
-SOURCE_DIR="./llm-agents/codex"
+script_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+llm_agents_dir="$script_dir/.."
+SOURCE_DIR="$llm_agents_dir/codex"
 TARGET_DIR="$HOME/.codex"
 CONFIG_SOURCE="$SOURCE_DIR/config.toml"
 CONFIG_TARGET="$TARGET_DIR/config.toml"
 MERGE_CONFIG_SCRIPT="$SOURCE_DIR/scripts/merge_codex_config.py"
-SHARED_SKILLS_SOURCE="./llm-agents/skills"
+SHARED_SKILLS_SOURCE="$llm_agents_dir/skills"
 CODEX_SKILLS_SOURCE="$SOURCE_DIR/skills"
 
 command -v python3 >/dev/null 2>&1 || sudo apt install python3 -y
-source ./llm-agents/configuration/copy_shared_skills.sh
+source "$script_dir/copy_shared_skills.sh"
 
 mkdir -p "$TARGET_DIR"
 
 # Copy AGENTS_GLOBAL.md as AGENTS.md to ~/.codex
-cp ./llm-agents/AGENTS_GLOBAL.md "$TARGET_DIR/AGENTS.md"
+cp "$llm_agents_dir/AGENTS_GLOBAL.md" "$TARGET_DIR/AGENTS.md"
 
 # Reuse shared skills while removing Claude-only frontmatter that Codex rejects.
 CODEX_SKILLS_STAGE="$(mktemp -d)"

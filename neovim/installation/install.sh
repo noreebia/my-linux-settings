@@ -1,6 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
+script_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+
 if [[ "$(uname -sm)" != 'Linux x86_64' ]]; then
     printf 'This installer requires x86_64 Linux.\n' >&2
     exit 1
@@ -95,7 +97,7 @@ install_lazyvim() (
 
 install_lazyvim
 
-./zsh/configuration/configure_zshrc.sh --enable neovim
+"$script_dir/../../zsh/configuration/configure_zshrc.sh" --enable neovim
 
 printf 'Neovim setup complete. Open a new Zsh terminal and run nvim.\n'
 printf 'For LazyVim, run :LazyHealth after plugins load and choose JetBrainsMono Nerd Font Mono in your terminal.\n'

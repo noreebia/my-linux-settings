@@ -1,6 +1,8 @@
 #!/bin/bash
 set -eo pipefail
 
+script_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+
 if command -v mise >/dev/null 2>&1; then
     MISE_COMMAND="mise"
 elif [ -x "$HOME/.local/bin/mise" ]; then
@@ -33,7 +35,7 @@ configure_activation() {
 configure_activation bash "$HOME/.bashrc"
 
 if [[ "${APPLY_TO_ZSHRC:-1}" == 1 ]]; then
-    ./zsh/configuration/configure_zshrc.sh --enable mise
+    "$script_dir/../zsh/configuration/configure_zshrc.sh" --enable mise
 fi
 
 echo "Mise activation configured. Open a new terminal to apply changes."

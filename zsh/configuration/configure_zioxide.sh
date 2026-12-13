@@ -6,6 +6,7 @@ if ! command -v zsh >/dev/null 2>&1; then
     exit 0
 fi
 
+script_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 BIN_DIR="$HOME/.local/bin"
 export PATH="$BIN_DIR:$PATH"
 
@@ -37,7 +38,7 @@ zoxide --version
 fzf --version
 
 if [[ "${APPLY_TO_ZSHRC:-1}" == 1 ]]; then
-    ./zsh/configuration/configure_zshrc.sh --enable zoxide
+    "$script_dir/configure_zshrc.sh" --enable zoxide
 fi
 
 echo "Zoxide configured. Open a new terminal to use z and zi."
