@@ -155,8 +155,6 @@ if [[ "$ASCII_MODE" == "1" ]]; then
   GLYPH_BAR_EMPTY='-'
   GLYPH_UP='+'
   GLYPH_DOWN='-'
-  GLYPH_TOP='+-'
-  GLYPH_BOT='+-'
 else
   GLYPH_DOT='●'
   GLYPH_WORK='⚙'
@@ -168,8 +166,6 @@ else
   GLYPH_BAR_EMPTY='░'
   GLYPH_UP='↑'
   GLYPH_DOWN='↓'
-  GLYPH_TOP='╭─'
-  GLYPH_BOT='╰─'
 fi
 
 # --- Helpers ---
@@ -318,7 +314,13 @@ render_segment() {
         return
       fi
       case "$AGENT_STATE" in
-        idle)           colorize "${C_OK}${C_BOLD}"      "${GLYPH_DOT} READY" ;;
+        idle)
+          if [[ "$compact" == "1" ]]; then
+            colorize "${C_OK}${C_BOLD}" "${GLYPH_DOT}"
+          else
+            colorize "${C_OK}${C_BOLD}" "${GLYPH_DOT} READY"
+          fi
+          ;;
         working)        colorize "${C_WORK}${C_BOLD}"    "${GLYPH_WORK} WORKING" ;;
         tool_use)       colorize "${C_TOOL}${C_BOLD}"    "${GLYPH_TOOL} TOOL" ;;
         reviewing)      colorize "${C_CAUTION}${C_BOLD}" "${GLYPH_REV} REVIEW" ;;
@@ -459,26 +461,15 @@ build_output() {
     return
   fi
 
-  local line1 line2
-  if (( COLS >= 90 )); then
-    line1=$(render_spec_line "state,dir,git,model,mode" 0)
-    line2=$(render_spec_line "context,quota_5h,quota_7d,activity" 0)
-    if [[ -n "$line1" && -n "$line2" ]]; then
-      printf '%b%s%b %s\n%b%s%b %s\n' \
-        "$C_GRAY" "$GLYPH_TOP" "$C_RESET" "$line1" \
-        "$C_GRAY" "$GLYPH_BOT" "$C_RESET" "$line2"
-    elif [[ -n "$line1" ]]; then
-      printf '%s\n' "$line1"
-    elif [[ -n "$line2" ]]; then
-      printf '%s\n' "$line2"
-    fi
+  local line
+  if (( COLS >= 145 )); then
+    line=$(render_spec_line "state,dir,git,model,mode,context,quota_5h,quota_7d,activity" 0)
+  elif (( COLS >= 95 )); then
+    line=$(render_spec_line "state,dir,git,model,context,quota_5h,quota_7d,activity" 1)
   else
-    # Compact layout for narrow terminals.
-    line1=$(render_spec_line "state,git,model" 1)
-    line2=$(render_spec_line "context,quota_5h,activity" 1)
-    [[ -n "$line1" ]] && printf '%s\n' "$line1"
-    [[ -n "$line2" ]] && printf '%s\n' "$line2"
+    line=$(render_spec_line "state,git,model,context,quota_5h" 1)
   fi
+  [[ -n "$line" ]] && printf '%s\n' "$line"
 }
 
 build_output
