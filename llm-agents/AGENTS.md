@@ -8,10 +8,11 @@ This directory contains shared configuration and per-agent settings for Claude C
   - Claude Code: `~/.claude/AGENTS.md`
   - Codex: `~/.codex/AGENTS.md`
   - Antigravity CLI: `~/.gemini/config/AGENTS.md`
-- `configure_antigravity.sh` deploys instructions and skills to `~/.gemini/config/` when `agy` is available.
+- `configure_antigravity.sh` deploys instructions and skills to `~/.gemini/config/`, installs statusline scripts into `~/.gemini/antigravity-cli/statuslines/`, and merges the repo settings into `~/.gemini/antigravity-cli/settings.json` when `agy` is available.
 - Claude Code 2.1.277 and newer load repository `AGENTS.md` files natively.
 - `skills/` is the shared skill source for all supported agents. Agent update scripts adapt or filter shared files as needed before deployment.
 - `codex/skills/` contains Codex-only skills and deliberate Codex variants. The Codex updater overlays them after preparing the shared skills.
+- `antigravity/skills/` contains Antigravity-only skills and deliberate Antigravity variants. The Antigravity updater overlays them after preparing the shared skills.
 
 ## Structure
 
@@ -21,7 +22,8 @@ llm-agents/
 |-- configuration/       # Individual agent configuration scripts and shared skill helper
 |-- skills/               # Shared, agent-neutral skill source
 |-- claude-code/          # Claude-specific runtime assets
-`-- codex/                # Codex-specific runtime config, helpers, and skill overlays
+|-- codex/                # Codex-specific runtime config, helpers, and skill overlays
+`-- antigravity/          # Antigravity CLI runtime settings, statuslines, and skill overlays
 ```
 
 ## Editing Rules
@@ -38,3 +40,4 @@ llm-agents/
 - `AGENTS_GLOBAL.md`: shared runtime behavior and generated-file conventions.
 - `claude-code/settings.json`: Claude Code permissions and statusline command config.
 - `codex/config.toml`: Codex TUI statusline config.
+- `antigravity/settings.json`: Antigravity CLI settings managed by this repository.
