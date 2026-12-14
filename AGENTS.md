@@ -6,7 +6,7 @@ This is a personal Linux settings repository. It bootstraps and refreshes a work
 
 - Keep scripts in the relevant tool directory. Name standalone entrypoints `install.sh` or `configure.sh` and group multiple scripts by purpose under `installation/` or `configuration/`. Resolve repository files relative to the entrypoint so scripts can run from any directory.
 - `configure.sh` runs the main setup scripts in order. It changes into the repository directory before running scripts.
-- `llm-agents/AGENTS_GLOBAL.md` is not this repository's instruction file. It is the shared runtime instruction source copied into Claude, Codex, and Gemini config directories.
+- The setup scripts deploy `llm-agents/AGENTS_GLOBAL.md` as shared runtime instructions for Claude Code, Codex, and Antigravity CLI.
 - Directory-local `AGENTS.md` files explain how to edit each subtree inside this repository.
 
 ## Layout
@@ -14,7 +14,7 @@ This is a personal Linux settings repository. It bootstraps and refreshes a work
 - `linux/install_essential_packages.sh` installs shared APT dependencies.
 - `zsh/installation/install.sh` installs Zsh and Oh My Zsh. `zsh/configuration/` holds scripts that deploy shell customization and configure zoxide.
 - `tmux/configure.sh` installs tmux when needed and copies `tmux/tmux.conf` to `~/.tmux.conf`.
-- `llm-agents/` holds shared agent instructions and per-agent configuration. The scripts in `llm-agents/configuration/` deploy settings and skills for Claude Code, Codex, and Gemini.
+- `llm-agents/` holds shared agent instructions and per-agent configuration. The scripts in `llm-agents/configuration/` deploy settings and skills for Claude Code, Codex, and Antigravity CLI.
 - `mise/configure.sh` installs mise when needed and configures shell activation.
 - `vim/configure.sh` replaces `~/.vimrc` with `vim/.vimrc`.
 

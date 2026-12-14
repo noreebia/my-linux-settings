@@ -9,7 +9,7 @@ APPLY_TO_ZSHRC=0 ./zsh/configuration/configure_zioxide.sh
 ./vim/configure.sh
 ./llm-agents/configuration/configure_claude_code.sh
 ./llm-agents/configuration/configure_codex.sh
-./llm-agents/configuration/configure_gemini.sh
+./llm-agents/configuration/configure_antigravity.sh
 APPLY_TO_ZSHRC=0 ./mise/configure.sh
 plugin_options=$(./zsh/configuration/configure_essential_plugins.sh --zshrc-args)
 mapfile -t plugin_args <<<"$plugin_options"

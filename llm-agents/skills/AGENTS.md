@@ -1,6 +1,6 @@
 # Skills Guide
 
-This directory is the source of truth for reusable agent skills. The same skills are deployed to Claude Code, Codex, and Gemini CLI, so write them to be useful across agents unless an agent-specific overlay is required.
+This directory is the source of truth for reusable agent skills. The same skills are deployed to Claude Code, Codex, and Antigravity CLI, so write them to be useful across agents unless an agent-specific overlay is required.
 
 Keep each skill in its own folder with `SKILL.md`. A skill can live directly here or within category folders nested to any depth. The update scripts stop searching inside a skill folder and copy it with its supporting files directly into the agent's skills directory. Keep skill folder names unique across the shared source, including uncategorized skills.
 
