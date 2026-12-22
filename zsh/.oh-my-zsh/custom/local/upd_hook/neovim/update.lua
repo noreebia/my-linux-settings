@@ -4,6 +4,15 @@ local plugin = require("lazy.core.plugin")
 local timeout = 300000
 
 local function update_plugins()
+  -- LazyVim's Tree-sitter build can start async downloads. The tools phase
+  -- updates parsers after the plugin phase has exited, using the new plugin code.
+  -- Skip this build task even when lazy.nvim reloads plugin specs mid-update.
+  local build_task = require("lazy.manage.task.plugin").build
+  local skip_build = build_task.skip
+  build_task.skip = function(spec, opts)
+    return spec.name == "nvim-treesitter" or skip_build(spec, opts)
+  end
+
   print("Updating LazyVim and its plugins...")
   lazy.update({ wait = true, show = false })
 
