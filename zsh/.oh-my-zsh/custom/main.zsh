@@ -135,6 +135,44 @@ function t-nvim {
   )
 }
 
+function t-dev {
+  if (( $# > 1 )); then
+    print -ru2 -- 'Usage: t-dev [directory]'
+    return 2
+  fi
+
+  (
+    cd -- "${1:-.}" || return
+    local session_name="${${PWD:t}:-root}"
+    session_name="${session_name//[.:]/_}"
+    local session_id session_path
+
+    if tmux has-session -t "=$session_name" 2>/dev/null; then
+      session_id=$(tmux display-message -p -t "=$session_name:" '#{session_id}') || return
+      session_path=$(tmux display-message -p -t "${session_id}:" '#{session_path}') || return
+      if [[ "${session_path:A}" != "${PWD:A}" ]]; then
+        print -ru2 -- "Session '$session_name' already belongs to $session_path."
+        return 1
+      fi
+    else
+      session_id=$(tmux new-session -dP -F '#{session_id}' -s "$session_name" -c "$PWD" -n nvim) || return
+      tmux new-window -d -t "${session_id}:" -c "$PWD" -n codex \; \
+        new-window -d -t "${session_id}:" -c "$PWD" -n agy \; \
+        new-window -d -t "${session_id}:" -c "$PWD" -n terminal \; \
+        send-keys -t "${session_id}:nvim" 'nvim .' Enter \; \
+        send-keys -t "${session_id}:codex" 'codex-resume' Enter \; \
+        send-keys -t "${session_id}:agy" 'agy -c' Enter \; \
+        select-window -t "${session_id}:terminal" || return
+    fi
+
+    if [[ -n "$TMUX" ]]; then
+      tmux switch-client -t "$session_id"
+    else
+      tmux attach-session -t "$session_id"
+    fi
+  )
+}
+
 function t-kill {
   if (( $# != 1 )) || [[ -z "$1" ]]; then
     print -ru2 -- 'Please input session name or number'
