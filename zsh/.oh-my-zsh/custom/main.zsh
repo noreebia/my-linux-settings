@@ -136,13 +136,41 @@ function t-nvim {
 }
 
 function t-dev {
-  if (( $# > 1 )); then
-    print -ru2 -- 'Usage: t-dev [directory]'
+  local usage='Usage: t-dev [-c|--codex] [-a|--antigravity] [directory]'
+  local open_codex=0 open_antigravity=0
+  local -a directories=()
+  while (( $# )); do
+    case "$1" in
+      -c|--codex) open_codex=1 ;;
+      -a|--antigravity) open_antigravity=1 ;;
+      -ac|-ca)
+        open_codex=1
+        open_antigravity=1
+        ;;
+      --)
+        shift
+        directories+=("$@")
+        break
+        ;;
+      -*)
+        print -ru2 -- "$usage"
+        return 2
+        ;;
+      *) directories+=("$1") ;;
+    esac
+    shift
+  done
+  if (( ${#directories} > 1 )); then
+    print -ru2 -- "$usage"
     return 2
+  fi
+  if (( !open_codex && !open_antigravity )); then
+    open_codex=1
+    open_antigravity=1
   fi
 
   (
-    cd -- "${1:-.}" || return
+    cd -- "${directories[1]:-.}" || return
     local session_name="${${PWD:t}:-root}"
     session_name="${session_name//[.:]/_}"
     local session_id session_path
@@ -156,12 +184,17 @@ function t-dev {
       fi
     else
       session_id=$(tmux new-session -dP -F '#{session_id}' -s "$session_name" -c "$PWD" -n nvim) || return
-      tmux new-window -d -t "${session_id}:" -c "$PWD" -n codex \; \
-        new-window -d -t "${session_id}:" -c "$PWD" -n agy \; \
+      local -a tmux_commands=(send-keys -t "${session_id}:nvim" 'nvim .' Enter \;)
+      if (( open_codex )); then
+        tmux_commands+=(new-window -d -t "${session_id}:" -c "$PWD" -n codex \;
+          send-keys -t "${session_id}:codex" 'codex-resume' Enter \;)
+      fi
+      if (( open_antigravity )); then
+        tmux_commands+=(new-window -d -t "${session_id}:" -c "$PWD" -n agy \;
+          send-keys -t "${session_id}:agy" 'agy -c' Enter \;)
+      fi
+      tmux "${tmux_commands[@]}" \
         new-window -d -t "${session_id}:" -c "$PWD" -n terminal \; \
-        send-keys -t "${session_id}:nvim" 'nvim .' Enter \; \
-        send-keys -t "${session_id}:codex" 'codex-resume' Enter \; \
-        send-keys -t "${session_id}:agy" 'agy -c' Enter \; \
         select-window -t "${session_id}:terminal" || return
     fi
 
