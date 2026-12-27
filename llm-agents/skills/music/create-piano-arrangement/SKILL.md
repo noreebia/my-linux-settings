@@ -1,157 +1,171 @@
 ---
 name: create-piano-arrangement
 description: >
-  Arranges a full multi-instrument audio or video track into a playable solo piano sheet music PDF
-  and MIDI file. Assesses the fullest-arrangement difficulty first, confirms target difficulty with
-  the user, and translates melody, harmony, groove, and dynamic contrast onto solo piano.
+  Arranges a supplied recording for solo piano at a chosen difficulty, preserving vocal
+  phrasing and instrumental leads in an A4 score and expressive MIDI performance.
 argument-hint: "[--file-path=<path>] [--difficulty=<level>] [--output=<path>]"
 ---
 
 # Create Piano Arrangement
 
-Turn a full multi-instrument audio or video recording (vocals, drums, bass, guitars, strings,
-synths, piano) into an idiomatic, playable solo piano arrangement delivered as both an A4 PDF score
-and a MIDI file. Unlike literal note-for-note transcription (`transcribe-sheet-music`), this skill
-translates musical roles and emotional contrast onto two hands so the result captures the spirit of
-the song without turning into an unplayable note dump.
+Make the lead sing on its own. Preserve its entrances, interval direction, sustained notes,
+repeated syllables and breaths while adapting the rest of the recording to two hands.
 
 ## Arguments
 
-- **`--file-path=<path>`** *(optional)*: Source audio or video file. Otherwise, use the attachment
-  or media identified in the conversation.
-- **`--difficulty=<level>`** *(optional)*: Target difficulty (`full`, `virtuoso`, `advanced`,
-  `intermediate`, or `beginner`). When omitted, assess the piece first and ask the user before
-  arranging.
-- **`--output=<path>`** *(optional)*: Base path or directory for the delivered `.pdf` and `.mid`
-  files. Defaults to descriptive filenames alongside the source (or in the working directory for
-  attachments).
+- **`--file-path=<path>`** selects the source audio or video. Otherwise use the recording
+  supplied in the conversation.
+- **`--difficulty=<level>`** accepts `beginner`, `intermediate`, `advanced`, `virtuoso` or
+  `full`. If omitted, assess the piece and confirm the target before arranging.
+- **`--output=<path>`** sets the destination directory or base name for the PDF and MIDI.
+  Default to descriptive names beside the source, or the working directory for attachments.
 
-Examples:
+## Examples
 
 ```text
 /create-piano-arrangement --file-path="song.mp4"
-/create-piano-arrangement --file-path="ost-track.wav" --difficulty=intermediate
-$create-piano-arrangement --file-path="theme.mp3" --output="./scores/Theme - Piano"
+/create-piano-arrangement --file-path="track.wav" --difficulty=intermediate
+$create-piano-arrangement --file-path="theme.mp3" --difficulty=full --output="./scores/Theme - Piano"
 ```
 
-## Phase 1: Inspect, Listen, and Assess Fullest Difficulty
+## Map the performance
 
-1. Inspect media metadata (`ffprobe`: duration, sample rate, streams) and extract clean audio into
-   a task-specific working directory. Preserve the original input file.
-2. Listen to the full track (in windows if needed) to map its musical form (Intro, Verse, Chorus,
-   Bridge, Instrumental Solos, Breakdown, Outro), instrumentation, tempo/meter shifts, key changes,
-   and dynamic arc.
-3. Assess what a **fullest** solo piano arrangement of this track would demand (for example:
-   Beginner/Easy, Intermediate, Advanced, or Concert/Virtuoso), citing concrete passages from the
-   recording (rapid solos, dense orchestral/rock tuttis, contrapuntal duets, stamina/length, wide
-   leaps, or subtle rubato).
-4. **Confirm difficulty before arranging:** Unless `--difficulty` was already specified, present
-   your concise section breakdown and fullest-difficulty rating, then ask the user whether to
-   arrange it to the fullest or target an optional tier (such as Advanced, Intermediate, or
-   Beginner/Easy). Wait for their answer before generating the arrangement.
+Inspect the streams and duration with ffprobe. Keep the original intact. Decode audio and
+keep all stems, drafts, diagnostics and previews in a task-specific working directory.
+Map the full recording by source timestamp. Identify pickups, downbeats, meter, local tempo,
+key changes, climaxes and endings. Check beat anchors against drums, bass and harmonic
+changes, especially after breaks. Account for silence, partial bars and tempo drift.
 
-## Phase 2: Separate Stems and Analyze Musical Structure
+Describe the demands of a full arrangement using specific passages, including independent
+voices, leaps, fast runs and stamina. When the target is unspecified, present a short form
+and difficulty assessment, ask which tier to arrange, and wait for the answer.
 
-Never feed a dense full-band mix straight into a single polyphonic piano transcriber. Decompose
-the recording into musical roles first:
+## Recover the lead in source time
 
-- **Stem separation:** Separate the extracted audio into instrument stems (for example, 6-stem
-  Demucs `htdemucs_6s` for `vocals`, `drums`, `bass`, `guitar`, `piano`, `other`, using GPU when
-  available). Reuse the shared Python environment at `~/.local/share/music-tools/venv` when
-  present (creating or extending it there rather than creating a new per-task venv) and record any
-  packages installed.
-- **Tempo, meter, and downbeat grid:** Measure exact tempo and bar periodicity per section (using
-  drum/bass onset autocorrelation and harmonic-change periodicity). Check for mid-song meter or
-  metric-modulation shifts (such as `4/4` <-> `3/4` <-> `12/8`) and anchor exact bar downbeats so
-  phrases align cleanly to measure boundaries.
-- **Lead-stem routing per section:** Use per-stem energy to identify which stem carries the lead
-  melody in each section (vocals during verses/choruses, `other` for violin/cello/brass solos,
-  `guitar` for guitar solos, `piano` for piano breaks).
-- **Vocal-first neural melody extraction:** Do not rely on strictly monophonic `pyin` (which drops
-  out on vocal duets, choir reverb, and distorted guitars) or raw harmonic-summed CQT (which often
-  locks onto subharmonics or lower voices instead of the top singing melody). Use neural vocal
-  pitch tracking (such as GPU `torchcrepe` `full` model with Viterbi decoding) on each section's
-  isolated lead stem; for multi-voice vocal choruses, apply a gentle high-pass filter (~280-320 Hz)
-  to isolate the top lead voice while keeping full-band tracking for solo verses and lower voices.
-  Use conservative onset thresholds so sustained vocal vibrato does not fracture into repeated
-  notes.
-- **Melody-first audition gate:** Before writing left-hand accompaniment, render the extracted lead
-  melody alone to MIDI/audio and compare it directly against the isolated `vocals` (or solo) stem.
-  If the solo piano melody does not clearly sing the original phrases, refine pitch tracking and
-  segmentation before moving on.
-- **Key and melody-guided functional harmony:** Detect keys per section (including modulations).
-  Extract bar-aligned chord progressions using weighted harmonic/bass chroma against a clean
-  functional chord vocabulary (major, minor, diminished, dominant/borrowings) with Viterbi
-  smoothing, **scoring chords in part by harmonic agreement with the extracted lead melody**. Never
-  distort verified vocal melody notes to match a guessed chord; harmonize the left hand to support
-  the true melody. Avoid naive unweighted matching that emits noisy `sus2`/`sus4` false positives
-  on distorted mixes, and avoid over-weighting a tonic pedal bass when upper voices move.
+Separate dense mixes into aligned stems, for example with Demucs `htdemucs_6s`. Reuse stems
+only after checking their source and synchronization. Trace who carries each phrase in
+the mix, including changes within a bar. Mark backing vocals, choir, instrumental answers
+and genuine rests. Energy alone cannot identify the lead. During instrumental passages
+follow the relevant solo stem and leave intentional space where there is no lead.
 
-## Phase 3: Arrange Idiomatically for Solo Piano
+Use the bundled scripts from this skill's directory. Reuse or create
+`~/.local/share/music-tools/venv` and install missing dependencies there as needed.
+The scripts use NumPy, SciPy, librosa, SoundFile, PyTorch, torchcrepe and pretty_midi.
+Previews use FluidSynth and a GM piano soundfont (override with `--soundfont`).
+Record new installs and downloads. In the examples, set `work` to the absolute working
+directory. All times refer to seconds on the original recording.
 
-Translate the analyzed layers into playable, expressive two-hand writing scaled to the chosen
-difficulty tier:
+```sh
+py="$HOME/.local/share/music-tools/venv/bin/python"
+"$py" -B scripts/extract_melody.py "$work/vocals.wav" --output="$work/draft.json"
+```
 
-- **Role hierarchy:** Keep the lead melody clearly in the top voice of the right hand. Anchor the
-  bass and chord progression in the left hand. Weave signature instrumental riffs and
-  countermelodies into vocal phrasing gaps or inner voices rather than cramming every stem on top
-  of the melody at once.
-- **Mirror the dynamic and textural arc:** Match section-by-section contrast in the original track
-  through register, density, and accompaniment patterns:
-  - quiet verses/intros/codas -> narrow register, single-note melody, sparse sustained chords or
-    delicate middle-register arpeggios (`pp` to `mp`);
-  - driving rock/pop grooves -> translate kick and snare into low bass anchors on strong beats and
-    crisp mid-register chord hits on backbeats (`mf` to `f`);
-  - big choruses/climaxes -> sweeping arpeggios or rhythmic octaves in the left hand with
-    reinforced melody in the right hand (`f` to `ff`);
-  - waltz/ostinato bridges -> pulsing bass-chord patterns matching the meter;
-  - breakdowns/outros -> pull texture back and add *ritardando*/fermata where the track winds down.
-- **Difficulty scaling:**
-  - *Beginner / Easy (Grade 1-3):* Clean single-note melody, comfortable hand positions, simple
-    roots/shells/gentle broken chords, simplified rhythms.
-  - *Intermediate (Grade 4-6):* Singing melody with selective 3rd/6th/octave enrichment on strong
-    climaxes, steady playable left-hand patterns (max hand span <= octave), simplified playable
-    versions of virtuosic solos and duets.
-  - *Advanced (Grade 7-8):* Full dramatic weight, octave melodies in major choruses, recognizable
-    countermelodies and adapted solo runs while trimming unplayable leaps.
-  - *Full / Virtuoso (Grade 8+):* Dense concert-style textures, rapid solo passages, wide
-    arpeggios, and three-hand inner-voice counterpoint where physically playable.
-- **Piano acoustics and notation hygiene:**
-  - Translate vocal consonants into piano legato: extend notes cleanly across tiny consonant gaps
-    (<= 1-2 sixteenths) while preserving genuine musical breaths as rests, so the score stays
-    singable and sight-readable without cluttered 16th-note rest noise.
-  - Never place close-position triads below ~C3 (use open roots, fifths, or octaves in the low
-    bass and keep dense chords in the middle register).
-  - Maintain clear pitch separation between left and right hands so they do not collide.
-  - Group rhythms cleanly around beat and half-bar boundaries; avoid awkward ties across the middle
-    of a `4/4` measure.
-  - Switch the upper staff temporarily to bass clef when a sustained melody (such as a cello solo)
-    sits low enough to require excessive ledger lines.
-- **Expressive MIDI export:** Voice the top melody louder than inner harmonies and accompaniment,
-  apply section dynamics and natural phrase/ending *ritardando*, and send sustain pedal (`CC64`)
-  to **every** piano hand channel (or use a single shared channel), lifting cleanly on chord
-  changes so harmonies never blur.
+The script tracks one predominant line over a broad range, comparing CREPE with YIN
+and checking octave alternatives against nearby stable pitches. It uses CUDA when available.
+Use `--start`, `--end` and `--voice` for focused passes with overlap around handoffs.
+Preserve the broad pass. Only narrow `--fmin` and `--fmax` after checking the actual register.
+An unexpectedly empty phrase warrants inspecting low fundamentals, weak attacks, stem
+leakage and competing voices against the mix.
 
-## Phase 4: Audition, Engrave, and Verify
+For overlapping singers, retain separate candidate files. Use distinct stems when available,
+or try register-specific passes informed by the spectrogram. Both trackers follow one pitch
+at a time. A high-pass filter can leave harmonics of the lower singer. Follow each voice
+across the overlap using entrances, continuity, harmonic support and repeated motifs.
+Choose the principal voice by phrase and bring out a second line separately where playable.
+Flag unresolved choices with timestamps.
 
-Before delivering the files, verify both sound and sight-readability:
+## Verify the melody before accompaniment
 
-1. **Audio playback audit:** Synthesize the exported MIDI (for example, via FluidSynth + GM
-   soundfont) and listen to representative sections (intro/verse, big chorus, instrumental solo,
-   key change, bridge, and ending) against the original track. Check for static pedal-point
-   chords, accidental chromatic clashes, octave jumps, buried melodies, or dry pedaling, and
-   refine the arrangement until it sounds faithful and musical.
-2. **A4 PDF engraving:** Engrave from an editable notation source (such as LilyPond or MusicXML)
-   on A4 portrait paper (`210 x 297 mm`) with clear title/subtitle/composer/arranger metadata,
-   rehearsal marks per section, tempo and dynamic markings, key/time signature changes, and clean
-   system spacing. Resolve all bar-check and engraving warnings.
-3. **Visual inspection:** Confirm A4 dimensions (`pdfinfo`) and render representative pages
-   (`pdftoppm`), including page 1, mid-score modulations/transitions, and the final page, to verify
-   margins, clef choices, ledger lines, alignment, and readability.
+Copy the draft to `reviewed.json`. Keep the original draft as evidence. Assemble a single
+ordered lead without overlaps, preserving source times and unique phrase IDs across passes.
+Inspect `review_gaps`, the note-level `review` flags and `alternatives`, plus each exposed
+entry, sustained climax, handoff and quiet return. Check the mix even where both trackers
+agree. A missing voice can disappear from both estimates.
+
+- Each note has absolute `start` and `end`, sounding `midi` pitch, `phrase`, `voice`,
+  `articulation` and tracker `confidence`. Correct these against the recording. Phrase
+  boundaries and reattacks are initial estimates. Preserve uncertainty where appropriate.
+- Collapse vibrato and passing slides around one intended pitch. Preserve distinct syllable
+  attacks, melodic turns and syncopations. Bridge a dropout only when the voice continues.
+  Keep a sustained note as a single event across barlines.
+- Choose a comfortable register for an entire phrase. For example, `"phrase_octaves": {"3": 1}`
+  raises phrase 3 by one octave in the piano reference while preserving its source pitches.
+  Keep connected phrases consistent. Check the interval into and out of every shift.
+
+Render short synchronized comparisons for every distinct lead texture and questionable passage.
+Choose actual window bounds within the file. Each WAV plays stem, dry piano, then both together.
+
+```sh
+"$py" -B scripts/render_comparison.py "$work/vocals.wav" "$work/reviewed.json" \
+  --start=12 --end=24 --output="$work/phrase.wav" --guide-midi="$work/phrase.mid"
+```
+
+Check that the piano enters with the singer, follows the same turns, holds through the
+same vowels and releases into the same breaths. Check the melody alone for extra attacks,
+missing phrases and changes of singer. Revise and repeat before writing accompaniment.
+If playback is unavailable, inspect aligned pitch, attack and energy evidence, keep
+the preview available for the user and disclose the listening limitation.
+
+## Arrange around the reviewed lead
+
+Keep a dedicated lead instrument in the MIDI, separated from accompaniment and doublings.
+Preserve the reviewed line as the reference through all later edits. Infer harmony from
+bass movement, harmonic stems, key changes and the lead. Allow changes within a measure,
+pedal bass and non-chord melody tones. Resolve clashes by revisiting the harmony.
+
+Shape accompaniment to the phrasing. Leave room around intricate vocal runs, use moving
+inner voices under long holds, and place instrumental replies in vocal gaps. Translate
+the groove into bass and chord accents. Build climaxes through dynamics, register and
+texture. Keep low chords open, check hand crossings and voicing, and let the lead project.
+
+Simplify decoration, inner voices, rhythmic density and chord spans before touching vocal
+ornaments. Preserve identifying melodic intervals, pickups and phrase rhythm at every tier.
+
+- **Beginner** uses comfortable positions, single melody notes and simple bass or shells.
+- **Intermediate** keeps simultaneous hand spans within an octave, with steady left-hand
+  patterns, selective thirds or sixths, and playable reductions of solos and duets.
+- **Advanced** adds octave reinforcement, counterpoint and adapted runs within practical reach.
+- **Full / virtuoso** retains as much independent motion, speed and range as two hands can play.
+
+## Export and check both versions
+
+Derive notation and performance from the same reviewed events. Use the measured beat map
+for the score. Choose readable subdivisions, tuplets, rests and ties across beats and
+barlines. Preserve expressive timing in MIDI. Avoid a second automatic onset snap.
+Use one MIDI attack per continuous hold. Shape velocities and apply CC64 to every
+piano channel, clearing the pedal through harmonic changes and at the end.
+
+Read back the actual exported MIDI. Select its lead by zero-based pretty_midi instrument
+index. Use the same alignment for the diagnostics and the final dry comparison.
+
+```sh
+"$py" -B scripts/evaluate_melody.py "$work/reviewed.json" "$work/piano.mid" \
+  --instrument=0 --offset=0 > "$work/check.json"
+"$py" -B scripts/render_comparison.py "$work/vocals.wav" "$work/reviewed.json" \
+  --midi="$work/piano.mid" --instrument=0 --offset=0 --start=12 --end=24 \
+  --output="$work/export-check.wav"
+```
+
+`--offset` adds seconds to the MIDI timeline. For a guide clip beginning at source time
+12, use `--offset=12`. For changing offsets, check locally aligned sections against
+their own reference windows and fix unintended drift in the tempo map.
+
+Read the timestamped issues. Coverage, pitch and octave-independent chroma use all
+sounding reference time as their denominator. Compare matched attacks and contour
+directions, then check missing spans, filled breaths, shifted attacks, rearticulated
+holds and octave discrepancies. Simultaneous notes use the highest pitch. The checker
+ignores pedal and uses timing tolerances for triage. It measures export fidelity to the
+reviewed notes. Verify the reference itself against the recording separately.
+Resolve unexplained changes, rerun the checks and audition the complete piano mix
+through exposed vocals, dense passages, transitions and the ending.
+
+Engrave an A4 portrait score from LilyPond or MusicXML with accurate credits, rehearsal
+marks, tempo, dynamics, keys, meters and practical clefs. Resolve bar and layout warnings.
+Use pdfinfo and pdftoppm to inspect the first page, dense systems, transitions and last page.
+Compare printed attacks, ties and rests with the verified line.
 
 ## Delivery
 
-Deliver clickable links to both the **A4 PDF sheet music** and the **MIDI file** (plus the
-editable `.ly`/MusicXML source if useful). Summarize the detected structure (key(s), tempo/meter,
-bar count, page count, duration), the difficulty tier arranged, notable adaptations made for
-playability, and any tools or packages installed during the run.
+Link the A4 PDF and MIDI, plus editable notation or a comparison clip when useful.
+Summarize form, keys, tempo, meter, bars, pages, duration and difficulty. Identify material
+adaptations, unresolved passages, verification performed and any tools installed.
