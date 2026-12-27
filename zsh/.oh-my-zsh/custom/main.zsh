@@ -136,11 +136,14 @@ function t-nvim {
 }
 
 function t-dev {
-  local usage='Usage: t-dev [-c|--codex] [-a|--antigravity] [directory]'
+  local usage='Usage: t-dev [-d|--detached] [-c|--codex] [-a|--antigravity] [directory | (-z|--zoxide) keyword ...]'
+  local detached=0 use_zoxide=0
   local open_codex=0 open_antigravity=0
-  local -a directories=()
+  local -a targets=()
   while (( $# )); do
     case "$1" in
+      -d|--detached) detached=1 ;;
+      -z|--zoxide) use_zoxide=1 ;;
       -c|--codex) open_codex=1 ;;
       -a|--antigravity) open_antigravity=1 ;;
       -ac|-ca)
@@ -149,18 +152,18 @@ function t-dev {
         ;;
       --)
         shift
-        directories+=("$@")
+        targets+=("$@")
         break
         ;;
       -*)
         print -ru2 -- "$usage"
         return 2
         ;;
-      *) directories+=("$1") ;;
+      *) targets+=("$1") ;;
     esac
     shift
   done
-  if (( ${#directories} > 1 )); then
+  if (( (use_zoxide && !${#targets}) || (!use_zoxide && ${#targets} > 1) )); then
     print -ru2 -- "$usage"
     return 2
   fi
@@ -170,7 +173,11 @@ function t-dev {
   fi
 
   (
-    cd -- "${directories[1]:-.}" || return
+    if (( use_zoxide )); then
+      z "${targets[@]}" || return
+    else
+      cd -- "${targets[1]:-.}" || return
+    fi
     local session_name="${${PWD:t}:-root}"
     session_name="${session_name//[.:]/_}"
     local session_id session_path
@@ -198,7 +205,9 @@ function t-dev {
         select-window -t "${session_id}:terminal" || return
     fi
 
-    if [[ -n "$TMUX" ]]; then
+    if (( detached )); then
+      print -r -- "Session '$session_name' ready in $PWD"
+    elif [[ -n "$TMUX" ]]; then
       tmux switch-client -t "$session_id"
     else
       tmux attach-session -t "$session_id"
