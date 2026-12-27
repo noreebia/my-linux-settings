@@ -44,10 +44,12 @@ Use both modalities when they provide complementary evidence.
 
 Check for existing tools first. FFmpeg/ffprobe or PyAV can decode media, NumPy/SciPy and OpenCV or
 Pillow can support analysis, and LilyPond or MuseScore can engrave the score. Select libraries and
-transcription models appropriate to the recording. When installing dependencies is permitted, use
-an isolated environment or standalone binaries where practical. Keep intermediate audio, frames,
-scripts, event data, and model outputs in a task-specific working directory. Preserve the input
-media and record which packages, models, or binaries were downloaded.
+transcription models appropriate to the recording. When installing Python dependencies is
+permitted, check for and reuse the shared environment at `~/.local/share/music-tools/venv`
+(creating or extending it there rather than creating a fresh per-task venv), or use standalone
+binaries where practical. Keep intermediate audio, frames, scripts, event data, and model outputs
+in a task-specific working directory. Preserve the input media and record which packages, models,
+or binaries were downloaded.
 
 ## Recover the Performed Notes
 
