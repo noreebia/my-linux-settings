@@ -232,7 +232,10 @@ function t-kill {
 }
 
 function cdc {
-  cd ~/code 2>/dev/null || cd ~/Code 2>/dev/null || echo "Neither directory exists!"
+  cd ~/code 2>/dev/null || cd ~/Code 2>/dev/null || {
+    print -ru2 -- 'Neither directory exists!'
+    return 1
+  }
 }
 
 function cdd {
@@ -268,6 +271,108 @@ function git-sync-all {
     done
     echo "--- Finished processing all directories ---"
 }
+
+function git-sync-code {
+  local usage='Usage: git-sync-code [-d|--detached | -l|--log]'
+  local detached=0 show_log=0
+  while (( $# )); do
+    case "$1" in
+      -d|--detached) detached=1 ;;
+      -l|--log) show_log=1 ;;
+      -h|--help)
+        print -r -- "$usage"
+        return 0
+        ;;
+      *)
+        print -ru2 -- "$usage"
+        return 2
+        ;;
+    esac
+    shift
+  done
+
+  if (( detached && show_log )); then
+    print -ru2 -- "$usage"
+    return 2
+  fi
+
+  local log_file='/tmp/git-sync-code.log'
+  local lock_file='/tmp/git-sync-code.lock'
+
+  if (( show_log )); then
+    if [[ ! -f "$log_file" || -L "$log_file" ]]; then
+      print -ru2 -- 'No git-sync-code log found. Run "gsc -d" first.'
+      return 1
+    fi
+
+    local running=0
+    if (( $+commands[flock] )) && [[ -f "$lock_file" && ! -L "$lock_file" ]]; then
+      flock -n "$lock_file" true 2>/dev/null || running=1
+    fi
+    if (( running )); then
+      print -ru2 -- 'Note: git-sync-code is still running in the background.'
+    fi
+
+    if [[ -t 1 ]] && (( $+commands[less] )); then
+      less -FRX -- "$log_file"
+    else
+      cat -- "$log_file"
+    fi
+    return
+  fi
+
+  local code_dir
+  if [[ -d ~/code ]]; then
+    code_dir=~/code
+  elif [[ -d ~/Code ]]; then
+    code_dir=~/Code
+  else
+    print -ru2 -- 'Neither ~/code nor ~/Code exists.'
+    return 1
+  fi
+
+  if (( ! detached )); then
+    (
+      cd -- "$code_dir" || return
+      git-sync-all
+    )
+    return
+  fi
+
+  if [[ -L "$log_file" || -L "$lock_file" ]]; then
+    print -ru2 -- 'Refusing to write to a symlinked log or lock file.'
+    return 1
+  fi
+
+  local lock_fd=''
+  {
+    if (( $+commands[flock] )); then
+      exec {lock_fd}>>"$lock_file" || return
+      if ! flock -n "$lock_fd"; then
+        print -ru2 -- 'git-sync-code is already running in the background. View progress with: gsc -l'
+        return 1
+      fi
+    fi
+
+    (
+      trap '' HUP
+      cd -- "$code_dir" || exit 1
+      print -r -- "=== git-sync-code started: $(date '+%Y-%m-%d %H:%M:%S') ($code_dir) ==="
+      GIT_TERMINAL_PROMPT=0 git-sync-all
+      local sync_status=$?
+      print -r -- "=== git-sync-code finished: $(date '+%Y-%m-%d %H:%M:%S') (exit $sync_status) ==="
+      exit "$sync_status"
+    ) </dev/null >|"$log_file" 2>&1 &|
+
+    print -r -- "Started git-sync-code in background (PID $!). View output with: gsc -l"
+  } always {
+    if [[ -n "$lock_fd" ]]; then
+      exec {lock_fd}>&-
+    fi
+  }
+}
+
+alias gsc=git-sync-code
 
 # Initialize, commit, and publish a repo to GitHub
 # Usage: gh-publish [public|private]
